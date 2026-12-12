@@ -540,6 +540,12 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     } return o; }
     function score(u, s) { var m = 0; for (var i = 0; i < N; i++)
         m += dist(u[i], s[i]); return { m: m / N, s: dist(u[0], s[0]), e: dist(u[N - 1], s[N - 1]) }; }
+    function backwards(u, s, fw, rv) {
+        var sx = s[N - 1][0] - s[0][0], sy = s[N - 1][1] - s[0][1], sl = Math.hypot(sx, sy), ux = u[N - 1][0] - u[0][0], uy = u[N - 1][1] - u[0][1], ul = Math.hypot(ux, uy);
+        if (sl > 3 && ul > 1.5 && (sx * ux + sy * uy) / (sl * ul) < -0.2)
+            return true;
+        return rv.m * 2 + rv.s + rv.e < (fw.m * 2 + fw.s + fw.e) * 0.75;
+    }
     var ok = function (r, t) { return r.m < t.m && r.s < t.s && r.e < t.e; };
     function tabs() { $("tabs").innerHTML = GR.map(function (g, i) { return "<button role=\"tab\" data-g=\"".concat(i + 1, "\" aria-selected=\"").concat(store.grade === i + 1, "\">").concat(g[0], "<span>").concat(g[1] ? g[1] + "字" : "5人まで", "</span></button>"); }).join(""); }
     function getData(g) {
@@ -971,7 +977,8 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         if (len < 3)
             return;
         var u = resample(raw, N), t = LV[store.lv], k = list[idx];
-        if (ok(score(u, samples[cur]), t)) {
+        var fw = score(u, samples[cur]), rv = score(u.slice().reverse(), samples[cur]), wrongWay = backwards(u, samples[cur], fw, rv);
+        if (ok(fw, t) && !wrongWay) {
             addInk(k.s[cur], false);
             cur++;
             strokeMiss = 0;
@@ -988,14 +995,14 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         board.classList.remove("shake");
         board.getBoundingClientRect();
         board.classList.add("shake");
-        var rev = score(u.slice().reverse(), samples[cur]);
+        var rev = rv;
         var later = -1;
         for (var j = cur + 1; j < k.s.length; j++)
             if (ok(score(u, samples[j]), t)) {
                 later = j;
                 break;
             }
-        if (ok(rev, t))
+        if (wrongWay || ok(rev, t))
             say("むきが ぎゃくだよ。赤い まるから 書こう", "bad");
         else if (later >= 0)
             say("\u305D\u308C\u306F ".concat(later + 1, "\u753B\u3081\u3002\u3064\u304E\u306F ").concat(cur + 1, "\u753B\u3081\u3060\u3088"), "bad");

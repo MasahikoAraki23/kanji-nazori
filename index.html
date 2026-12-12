@@ -351,6 +351,11 @@ function resample(p,n){
   return o}
 function sample(el){const L=el.getTotalLength(),o=[];for(let i=0;i<N;i++){const q=el.getPointAtLength(L*i/(N-1));o.push([q.x,q.y])}return o}
 function score(u,s){let m=0;for(let i=0;i<N;i++)m+=dist(u[i],s[i]);return{m:m/N,s:dist(u[0],s[0]),e:dist(u[N-1],s[N-1])}}
+// 書いた向きが逆かどうか。短い画でも見分けられるように、書き始め→書き終わりの向きと、逆から書いた場合の近さをくらべる
+function backwards(u,s,fw,rv){
+  const sx=s[N-1][0]-s[0][0],sy=s[N-1][1]-s[0][1],sl=Math.hypot(sx,sy),ux=u[N-1][0]-u[0][0],uy=u[N-1][1]-u[0][1],ul=Math.hypot(ux,uy);
+  if(sl>3&&ul>1.5&&(sx*ux+sy*uy)/(sl*ul)<-0.2)return true;
+  return rv.m*2+rv.s+rv.e<(fw.m*2+fw.s+fw.e)*0.75}
 const ok=(r,t)=>r.m<t.m&&r.s<t.s&&r.e<t.e;
 
 function tabs(){$("tabs").innerHTML=GR.map((g,i)=>`<button role="tab" data-g="${i+1}" aria-selected="${store.grade===i+1}">${g[0]}<span>${g[1]?g[1]+"字":"5人まで"}</span></button>`).join("")}
@@ -466,14 +471,15 @@ function finish(){
   let len=0;for(let i=1;i<raw.length;i++)len+=dist(raw[i],raw[i-1]);
   if(len<3)return;
   const u=resample(raw,N),t=LV[store.lv],k=list[idx];
-  if(ok(score(u,samples[cur]),t)){
+  const fw=score(u,samples[cur]),rv=score(u.slice().reverse(),samples[cur]),wrongWay=backwards(u,samples[cur],fw,rv);
+  if(ok(fw,t)&&!wrongWay){
     addInk(k.s[cur],false);cur++;strokeMiss=0;
     if(cur>=k.s.length)complete();else{say(cur+"画め できた!","good");drawHint()}
     return}
   miss++;strokeMiss++;board.classList.remove("shake");board.getBoundingClientRect();board.classList.add("shake");
-  const rev=score(u.slice().reverse(),samples[cur]);
+  const rev=rv;
   let later=-1;for(let j=cur+1;j<k.s.length;j++)if(ok(score(u,samples[j]),t)){later=j;break}
-  if(ok(rev,t))say("むきが ぎゃくだよ。赤い まるから 書こう","bad");
+  if(wrongWay||ok(rev,t))say("むきが ぎゃくだよ。赤い まるから 書こう","bad");
   else if(later>=0)say(`それは ${later+1}画め。つぎは ${cur+1}画めだよ`,"bad");
   else say(strokeMiss>=2?"お手本の線を よく見て なぞってね":"もういちど! 赤い まるから","bad");
   drawHint()}
