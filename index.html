@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#22397f">
+<meta name="description" content="小1〜中3の漢字を、書き順どおりに指やマウスでなぞって練習できるアプリ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="漢字なぞり">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>なぞっておぼえる漢字</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はげます。子どもが一人でも迷わない漢字練習帳
+   IDEA: 学校の漢字ノート — 十字の補助線が入ったマス目に、先生の朱ペンで花丸
+   PICTURE: 大きなマス目そのもの。なぞる線・書き順の番号・花丸がここに出る
+   COLOUR and TYPE: 藍色の表紙帯、白い紙、墨の線、朱の花丸。Klee One(教科書体風)+ Zen Maru Gothic
+   LAYOUT: 上に学年タブ、左に大きなマス、右に読み・進み具合・漢字一覧。600px未満は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#12151f);--paper:light-dark(#ffffff,#1b2030);--ink:light-dark(#1d1d22,#eceae4);
+--sub:light-dark(#5d5f6b,#a6a9b8);--ai:light-dark(#22397f,#2a427f);--ai-ink:#ffffff;
+--shu:light-dark(#e0442b,#ff6a50);--shu-soft:light-dark(#fbd9d1,#5a2a24);--grid:light-dark(#e9a596,#7a4a44);
+--ghost:light-dark(#dcdde3,#3a4057);--line:light-dark(#e6e3da,#2c3246);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+header{background:var(--ai);color:var(--ai-ink);padding:16px max(4vw,14px) 0}
+h1{margin:0 0 12px;font:600 clamp(24px,4vw,34px)/1.1 "Klee One",serif;letter-spacing:.04em}
+h1 small{font:500 14px "Zen Maru Gothic",sans-serif;opacity:.8;margin-left:10px;letter-spacing:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;opacity:.8;min-height:46px;padding:8px 16px;border-radius:12px 12px 0 0;font-weight:700;font-size:17px}
+.tabs button span{display:block;font-size:12px;font-weight:500;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.board-wrap{display:flex;flex-direction:column;gap:12px;align-items:center}
+.board{position:relative;width:min(100%,560px);aspect-ratio:1;background:var(--paper);border:3px solid var(--grid);border-radius:6px;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);touch-action:none;user-select:none}
+.board>svg{position:absolute;inset:0;width:100%;height:100%}
+.board.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.msg{min-height:30px;font-weight:700;font-size:18px;text-align:center}
+.msg.bad{color:var(--shu)}.msg.good{color:var(--ok)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,560px)}
+.btn{min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700}
+.btn:hover{border-color:var(--ai)}
+.btn.main{background:var(--shu);border-color:var(--shu);color:#fff}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;min-height:42px;padding:6px 14px;font-weight:700;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ai);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-size:14px;color:var(--sub)}
+aside{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.head{display:flex;gap:18px;align-items:center}
+.big{font:600 84px/1 "Klee One",serif;width:110px;height:110px;display:grid;place-items:center;border:2px dashed var(--grid);border-radius:8px;flex:none}
+.facts{display:grid;gap:4px}
+.facts b{font-size:13px;color:var(--sub);font-weight:500;margin-right:8px}
+.facts .val{font:600 18px "Klee One",serif}
+.pos{font-size:14px;color:var(--sub)}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--shu);border-radius:99px;transition:width .4s}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:340px;overflow-y:auto;padding:2px}
+.list button{position:relative;min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font:600 22px "Klee One",serif}
+.list button[aria-current=true]{border:2px solid var(--ai);background:var(--paper)}
+.list button.s3::after,.list button.s2::after,.list button.s1::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%}
+.list button.s3::after{background:var(--shu)}.list button.s2::after{background:#e9a23b}.list button.s1::after{background:var(--sub)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+h2{margin:0 0 6px;font-size:17px}
+.done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--paper) 50%,transparent);border-radius:4px}
+.done.show{display:flex}
+.done p{margin:0;font-weight:700;font-size:22px;color:var(--shu)}
+.done .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hana{width:46%;aspect-ratio:1}
+.hana path{fill:none;stroke:var(--shu);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+footer{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px) 32px;font-size:13px;color:var(--sub)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{margin:0}
+.pts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;font-weight:700;white-space:nowrap}
+.zbtn{min-height:44px;border:0;border-radius:999px;background:#f2cf2c;color:#2b2118;padding:6px 18px;font-weight:700;white-space:nowrap}
+.tbtn{border:0;color:#fff;min-height:44px;cursor:pointer}
+.tbtn:hover{background:rgba(255,255,255,.26)}
+.zc svg:not(.sil),.catch .sheet>svg,.nb svg:not(.sil){background:light-dark(transparent,#ece7da);border-radius:12px}
+.gain{font-size:18px!important;color:var(--ink)!important}
+.nb{display:flex;gap:14px;align-items:center}.nb svg{width:80px;height:80px;flex:none}.nb>div{flex:1}
+:root{--silf:brightness(0)}:root[data-theme=dark]{--silf:brightness(0) invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--silf:brightness(0) invert(1)}}
+.sil{filter:var(--silf);opacity:.28}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--paper);color:var(--ink);border-radius:18px;max-width:920px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.catch .sheet{max-width:420px;text-align:center}
+.catch .sheet>svg{width:min(240px,60vw);height:min(240px,60vw);animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.08)}100%{transform:none}}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.zc{border:2px solid var(--line);border-radius:12px;padding:8px 10px 12px;text-align:center;background:var(--bg)}
+.zc.r1{border-color:#5aa0d8}.zc.r2{border-color:#e0a82b;background:light-dark(#fff8e6,#2a2418)}
+.zc svg{width:100%;aspect-ratio:1;display:block}
+.zc h3{margin:2px 0 4px;font:600 17px "Klee One",serif}
+.zc p{margin:0;font-size:13px;color:var(--sub);line-height:1.5;text-align:left}
+.rar{font-size:13px;font-weight:700;margin:0}.rar.r0{color:var(--sub)}.rar.r1{color:#3a7fc0}.rar.r2{color:#c98a10}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#fbfaf6;--paper:#fff;--ink:#1d1d22;--sub:#5d5f6b;--ai:#22397f;--shu:#e0442b;--shu-soft:#fbd9d1;--grid:#e9a596;--ghost:#dcdde3;--line:#e6e3da;--ok:#1f7a4d}.zc.r2{background:#fff8e6}}
+header{padding-top:max(16px,env(safe-area-inset-top))}
+footer a{color:inherit}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.big{font-size:64px;width:86px;height:86px}}
+@media(prefers-reduced-motion:reduce){.board.shake{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>なぞっておぼえる漢字<small>小1〜中3</small></h1>
+  <div class="pts"><button class="chip tbtn" id="themeBtn" aria-label="画面の明るさを切り替える">がめん: じどう</button><span class="chip" id="ptsChip">てんすう 0</span><button class="zbtn" id="zOpen">むしずかん</button></div></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="学年"></div>
+</header>
+<main>
+  <section class="board-wrap">
+    <div class="board" id="board" aria-label="漢字を書くマス">
+      <svg id="svg" viewBox="0 0 109 109" aria-hidden="true">
+        <g stroke="var(--grid)" stroke-width=".5" stroke-dasharray="2 2"><line x1="54.5" y1="0" x2="54.5" y2="109"/><line x1="0" y1="54.5" x2="109" y2="54.5"/></g>
+        <g id="ghost" fill="none" stroke="var(--ghost)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></g>
+        <g id="hint"></g>
+        <g id="inked" fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"></g>
+        <polyline id="pen" fill="none" stroke="var(--ai)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" points=""/>
+      </svg>
+      <div class="loading" id="loading">よみこみ中…</div>
+      <div class="done" id="done">
+        <svg class="hana" viewBox="0 0 100 100"><path id="hanaPath"/></svg>
+        <p id="doneText">はなまる!</p><p class="gain" id="gain"></p>
+        <div class="row"><button class="btn" id="again">もういちど</button><button class="btn main" id="next2">つぎの漢字へ</button></div>
+      </div>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="ctrl">
+      <button class="btn" id="prev">← まえ</button>
+      <button class="btn" id="demo">お手本を見る</button>
+      <button class="btn" id="reset">けして書きなおす</button>
+      <button class="btn main" id="next">つぎ →</button>
+    </div>
+    <div class="opts">
+      <span>れんしゅう</span>
+      <div class="seg" id="modeSeg"><button data-v="trace" aria-pressed="true">なぞる</button><button data-v="test" aria-pressed="false">見ないで書く</button></div>
+      <span>はんてい</span>
+      <div class="seg" id="lvSeg"><button data-v="0" aria-pressed="false">やさしい</button><button data-v="1" aria-pressed="true">ふつう</button><button data-v="2" aria-pressed="false">きびしい</button></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card nb"><svg id="nbSvg" viewBox="0 0 100 100" class="sil" aria-hidden="true"></svg><div><h2 id="nbTitle">つぎの虫は なにかな?</h2><div class="meter"><i id="nbMeter" style="width:0;background:#e0a82b"></i></div><div class="pos" id="nbText"></div></div></div>
+    <div class="card">
+      <div class="head">
+        <div class="big" id="big"></div>
+        <div class="facts">
+          <div><b>画数</b><span class="val" id="kaku"></span></div>
+          <div><b>音読み</b><span class="val" id="on"></span></div>
+          <div><b>訓読み</b><span class="val" id="kun"></span></div>
+          <div class="pos" id="pos"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="progTitle">この学年の進み具合</h2>
+      <div class="meter"><i id="meter" style="width:0"></i></div>
+      <div class="pos" id="progText"></div>
+      <div class="list" id="list" style="margin-top:12px"></div>
+      <div class="legend"><span><i style="background:var(--shu)"></i>はなまる</span><span><i style="background:#e9a23b"></i>よくできました</span><span><i style="background:var(--sub)"></i>がんばった</span></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  書き終えると、はなまる3点・よくできました2点・がんばったね1点。同じ漢字の点数は1日1回までです。点数がたまると虫が図鑑に入ります。<br>漢字は画数の少ない順にならんでいます。小学校は2020年度からの学年別漢字配当表、中学校は常用漢字の残り1110字を漢検の級(中1＝4級、中2＝3級、中3＝準2級・2級)で分けています。
+  書き順データ：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>(© Ulrich Apel, CC BY-SA 3.0)。読み：KANJIDIC(EDRDG, CC BY-SA)。
+</footer>
+<div class="modal catch" id="catch" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="sheet"><p class="rar" id="cRar"></p><h2 id="cTitle" style="font-size:22px;margin:4px 0">あたらしい虫を つかまえた!</h2><svg id="cSvg" viewBox="0 0 100 100" aria-hidden="true"></svg><h3 id="cName" style="font:600 28px 'Klee One',serif;margin:4px 0 8px"></h3><p id="cFact" style="text-align:left;margin:0 0 16px"></p><button class="btn main" id="cOk">ずかんに いれる</button></div></div>
+<div class="modal" id="zukan" role="dialog" aria-modal="true" aria-labelledby="zTitle"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div><h2 style="font-size:22px;margin:0" id="zTitle">むしずかん</h2><div class="pos" id="zSub"></div></div><button class="btn" id="zClose">とじる</button></div><div class="zgrid" id="zGrid"></div></div></div>
+<script>
+const OL="#2b2118";
+const leg=(pts,w=2.4)=>`<polyline points="${pts}" fill="none" stroke="${OL}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const mirror=(s)=>`${s}<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
+const ln=(d,w=2.4,c=OL)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function beetle(o){
+  const ey=o.ey||62,erx=o.erx||16,ery=o.ery||22,py=ey-ery-4,hy=py-8;
+  let s="";
+  s+=mirror(leg(`${50-erx+3},${ey-12} ${50-erx-8},${ey-18} ${50-erx-12},${ey-26}`)+leg(`${50-erx+2},${ey} ${50-erx-10},${ey+2} ${50-erx-14},${ey-2}`)+leg(`${50-erx+3},${ey+10} ${50-erx-7},${ey+18} ${50-erx-10},${ey+26}`));
+  if(o.ant==="long")s+=mirror(ln(`M46 ${hy} C34 ${hy-14} 22 ${hy-6} 14 ${hy+26} S10 ${hy+60} 16 ${hy+74}`,1.8));
+  else s+=mirror(ln(`M47 ${hy-2} L40 ${hy-10} L34 ${hy-12}`,1.8));
+  if(o.mand)s+=mirror(ln(o.mand,o.mw||3.6));
+  if(o.horn)s+=ln(o.horn,o.hw||4.2,o.hc||OL);
+  s+=`<ellipse cx="50" cy="${ey}" rx="${erx}" ry="${ery}" fill="${o.c1}" stroke="${OL}" stroke-width="2"/>`;
+  if(o.stripe)s+=o.stripe(ey,erx,ery);
+  if(o.glow)s+=`<ellipse cx="50" cy="${ey+ery-6}" rx="${erx-4}" ry="7" fill="#f6e05a" stroke="${OL}" stroke-width="1.5"/><ellipse cx="50" cy="${ey+ery-4}" rx="${erx+6}" ry="12" fill="#f6e05a" opacity=".35"/>`;
+  (o.spots||[]).forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${o.sc||OL}"/>`);
+  s+=`<line x1="50" y1="${ey-ery+1}" x2="50" y2="${ey+ery-1}" stroke="${OL}" stroke-width="1.6"/>`;
+  s+=`<ellipse cx="${50-erx/2.6}" cy="${ey-ery/2}" rx="${erx/4}" ry="${ery/5}" fill="#fff" opacity=".35"/>`;
+  s+=`<ellipse cx="50" cy="${py}" rx="${o.prx||erx-3}" ry="${o.pry||8}" fill="${o.c2||o.c1}" stroke="${OL}" stroke-width="2"/>`;
+  if(o.thorn)s+=ln(o.thorn,o.tw||3.4,o.hc||OL);
+  s+=`<ellipse cx="50" cy="${hy}" rx="${o.hrx||7}" ry="5" fill="${o.c3||OL}" stroke="${OL}" stroke-width="2"/>`;
+  if(o.face)s+=o.face(hy);
+  return s}
+function wing(path,fill,id,extra){return `<clipPath id="${id}"><path d="${path}"/></clipPath><path d="${path}" fill="${fill}" stroke="${OL}" stroke-width="2"/><g clip-path="url(#${id})">${extra||""}</g><path d="${path}" fill="none" stroke="${OL}" stroke-width="2"/>`}
+function butterfly(o,u){
+  const fw="M48 44 C38 22 16 14 8 22 C2 30 10 44 24 50 C34 53 44 51 48 48Z",hw="M48 52 C40 54 26 56 20 66 C16 76 26 84 36 78 C44 72 48 62 49 56Z";
+  let s=mirror(wing(fw,o.f,u+"a",o.fx||"")+wing(hw,o.h||o.f,u+"b",o.hx||""));
+  s+=mirror(ln("M49 36 C46 26 42 20 38 16",1.6)+`<circle cx="38" cy="16" r="1.8" fill="${OL}"/>`);
+  s+=`<ellipse cx="50" cy="56" rx="3" ry="18" fill="${o.b||OL}" stroke="${OL}" stroke-width="1.5"/><circle cx="50" cy="38" r="3.6" fill="${o.b||OL}" stroke="${OL}" stroke-width="1.5"/>`;
+  return s}
+function dragonfly(o){
+  let s=mirror(`<path d="M48 36 C36 28 18 26 6 30 C4 34 18 38 47 40Z" fill="#cfe9f5" fill-opacity=".7" stroke="${OL}" stroke-width="1.6"/><path d="M48 44 C36 42 18 44 8 50 C8 54 22 52 47 47Z" fill="#cfe9f5" fill-opacity=".7" stroke="${OL}" stroke-width="1.6"/>`+(o.spot?`<path d="M10 30 l4 -0.6 l0 3 l-4 0.4Z" fill="${OL}"/>`:""));
+  s+=`<rect x="46.5" y="44" width="7" height="50" rx="3.5" fill="${o.a}" stroke="${OL}" stroke-width="1.8"/>`;
+  if(o.bands)for(let y=50;y<90;y+=7)s+=`<rect x="47" y="${y}" width="6" height="2.6" fill="${o.bands}"/>`;
+  if(o.tip)s+=`<rect x="47" y="80" width="6" height="13" rx="3" fill="${o.tip}"/>`;
+  s+=`<ellipse cx="50" cy="38" rx="6" ry="8" fill="${o.t}" stroke="${OL}" stroke-width="1.8"/>`;
+  s+=mirror(`<circle cx="45.5" cy="27" r="5" fill="${o.e}" stroke="${OL}" stroke-width="1.8"/>`);
+  s+=`<circle cx="46" cy="25.5" r="1.4" fill="#fff" opacity=".8"/>`;
+  return s}
+function cicada(o){
+  let s=mirror(leg("44,52 36,56 32,62")+leg("44,58 37,64 35,72"));
+  s+=mirror(`<path d="M46 38 C36 44 28 64 30 86 C34 92 44 86 49 70Z" fill="${o.w}" fill-opacity="${o.wo||.9}" stroke="${OL}" stroke-width="2"/>`+ln("M42 46 C36 60 34 74 34 84",1.2));
+  s+=`<path d="M38 30 Q50 22 62 30 L60 42 Q50 46 40 42Z" fill="${o.b}" stroke="${OL}" stroke-width="2"/>`;
+  s+=ln("M44 34 L50 38 L56 34",1.4,"#c9a36a");
+  s+=mirror(`<circle cx="38.5" cy="30" r="4" fill="${o.e}" stroke="${OL}" stroke-width="1.8"/>`);
+  return s}
+function side(o){
+  let s="";
+  s+=ln("M30 52 C22 40 14 34 6 30",1.6)+(o.ant2?ln("M30 52 C24 44 16 42 8 42",1.6):"");
+  s+=leg("38,62 34,72 30,78")+leg("46,63 46,73 42,80");
+  s+=`<ellipse cx="54" cy="58" rx="${o.rx||26}" ry="${o.ry||9}" fill="${o.c1}" stroke="${OL}" stroke-width="2"/>`;
+  if(o.wings)s+=`<path d="M38 52 C56 46 76 48 ${o.wl||88} 56 C74 60 56 60 40 58Z" fill="${o.wings}" stroke="${OL}" stroke-width="1.6"/>`;
+  s+=`<path d="M54 60 L74 42 L86 76" fill="none" stroke="${OL}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 60 L74 42 L86 76" fill="none" stroke="${o.c2||o.c1}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(o.cerci)s+=ln("M80 60 L94 66 M80 58 L94 58",1.4);
+  s+=`<ellipse cx="30" cy="55" rx="${o.hr||8}" ry="${o.hr2||8}" fill="${o.c2||o.c1}" stroke="${OL}" stroke-width="2"/><circle cx="27" cy="53" r="2.2" fill="${OL}"/><circle cx="26.4" cy="52.4" r=".7" fill="#fff"/>`;
+  return s}
+function mantis(){
+  const g="#7cbf4a",d="#4f8a2c";let s="";
+  s+=leg("58,62 56,74 52,84")+leg("66,64 70,76 70,86")+leg("74,64 82,74 86,82");
+  s+=`<path d="M52 58 C62 52 84 54 94 64 C84 70 62 68 52 62Z" fill="${g}" stroke="${OL}" stroke-width="2"/>`;
+  s+=`<path d="M54 56 C66 48 84 50 92 60" fill="none" stroke="${d}" stroke-width="2"/>`;
+  s+=`<path d="M52 60 L36 30" stroke="${OL}" stroke-width="6.5" stroke-linecap="round"/><path d="M52 60 L36 30" stroke="${g}" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<path d="M40 40 L26 46 L34 30" fill="none" stroke="${OL}" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 40 L26 46 L34 30" fill="none" stroke="${g}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<path d="M28 24 L44 22 L36 34Z" fill="${g}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="24.5" r="2.6" fill="${d}" stroke="${OL}" stroke-width="1.2"/><circle cx="42" cy="22.8" r="2.6" fill="${d}" stroke="${OL}" stroke-width="1.2"/>`;
+  s+=ln("M33 22 C30 12 24 8 18 6",1.4)+ln("M39 21 C40 11 46 6 52 4",1.4);
+  return s}
+function ant(){
+  let s=mirror(leg("46,46 36,40 30,30")+leg("46,50 34,52 26,56")+leg("46,54 38,62 34,72"));
+  s+=mirror(ln("M47 26 L42 18 L34 14",1.6));
+  s+=`<ellipse cx="50" cy="70" rx="10" ry="13" fill="#3a2a22" stroke="${OL}" stroke-width="2"/><ellipse cx="50" cy="50" rx="5" ry="9" fill="#3a2a22" stroke="${OL}" stroke-width="2"/><ellipse cx="50" cy="31" rx="8" ry="7" fill="#3a2a22" stroke="${OL}" stroke-width="2"/>`;
+  s+=`<ellipse cx="46" cy="66" rx="2.6" ry="4" fill="#fff" opacity=".3"/>`;
+  return s}
+function bee(){
+  let s=mirror(leg("45,50 36,54 32,62")+leg("45,56 38,64 36,72"));
+  s+=mirror(`<path d="M47 44 C36 30 18 30 14 38 C12 46 30 50 46 48Z" fill="#e8f4fb" fill-opacity=".8" stroke="${OL}" stroke-width="1.6"/>`);
+  s+=`<clipPath id="beeab"><ellipse cx="50" cy="68" rx="11" ry="16"/></clipPath><ellipse cx="50" cy="68" rx="11" ry="16" fill="#f2b632"/><g clip-path="url(#beeab)">${[60,68,76].map(y=>`<rect x="38" y="${y}" width="24" height="4" fill="${OL}"/>`).join("")}</g><ellipse cx="50" cy="68" rx="11" ry="16" fill="none" stroke="${OL}" stroke-width="2"/>`;
+  s+=`<circle cx="50" cy="46" r="8" fill="#c98a2b" stroke="${OL}" stroke-width="2"/><circle cx="50" cy="32" r="6" fill="${OL}"/>`;
+  s+=mirror(ln("M47 28 L42 20 L38 18",1.6));
+  return s}
+function pillbug(){
+  let s=mirror(ln("M45 22 L38 14 L34 12",1.6));
+  s+=`<clipPath id="pbc"><ellipse cx="50" cy="56" rx="22" ry="32"/></clipPath><ellipse cx="50" cy="56" rx="22" ry="32" fill="#7d8188"/><g clip-path="url(#pbc)">${[34,42,50,58,66,74,82].map(y=>ln(`M26 ${y} Q50 ${y+5} 74 ${y}`,1.6)).join("")}</g><ellipse cx="50" cy="56" rx="22" ry="32" fill="none" stroke="${OL}" stroke-width="2"/>`;
+  s+=`<ellipse cx="42" cy="44" rx="5" ry="9" fill="#fff" opacity=".22"/>`;
+  return s}
+const BUGS=[
+ {n:"クロオオアリ",r:0,th:3,f:"自分の体より ずっと重い えさを、なかまと力を合わせて 巣まで運ぶよ。",d:()=>ant()},
+ {n:"ダンゴムシ",r:0,th:10,f:"さわると くるっと丸くなる。じつは昆虫ではなく、エビやカニのなかま。",d:()=>pillbug()},
+ {n:"ナナホシテントウ",r:0,th:20,f:"赤いせなかに 黒い星が7つ。畑の野菜につく アブラムシを食べてくれる。",d:()=>beetle({ey:58,erx:20,ery:20,c1:"#e2392b",c3:OL,c2:OL,prx:12,pry:6,spots:[[50,42,4],[40,52,3.6],[60,52,3.6],[36,64,3.2],[64,64,3.2],[44,72,3],[56,72,3]],face:hy=>`<circle cx="45" cy="${hy+5}" r="2" fill="#fff"/><circle cx="55" cy="${hy+5}" r="2" fill="#fff"/>`})},
+ {n:"モンシロチョウ",r:0,th:32,f:"白いはねの チョウ。キャベツなどの葉に たまごを産むよ。",d:u=>butterfly({f:"#f7f7f2",h:"#f2f2e8",b:"#555",fx:`<path d="M2 14 L22 14 L12 34Z" fill="#8a8a8a"/><circle cx="26" cy="36" r="3.6" fill="${OL}"/>`,hx:`<circle cx="30" cy="62" r="2.6" fill="#999"/>`},u)},
+ {n:"ショウリョウバッタ",r:0,th:46,f:"日本でいちばん大きい バッタ。メスは オスより ずっと大きいよ。",d:()=>side({c1:"#8fcf5a",c2:"#7bbd47",wings:"#a9dc76",rx:30,ry:8,hr:9,hr2:6,wl:92})},
+ {n:"ミツバチ",r:0,th:62,f:"花のみつを 集めて はちみつを作る。なかまと くらす 虫だよ。",d:()=>bee()},
+ {n:"エンマコオロギ",r:0,th:80,f:"オスが はねをこすって 鳴くよ。耳は なんと 前あしに あるんだ。",d:()=>side({c1:"#3b2a20",c2:"#4a3426",wings:"#5a4030",rx:22,ry:10,wl:80,cerci:1,ant2:1})},
+ {n:"シオカラトンボ",r:0,th:100,f:"オスは 大人になると 体が 白っぽい青い粉で おおわれるよ。",d:()=>dragonfly({a:"#b9cfe0",t:"#7a8fa6",e:"#5a7fa0",tip:OL})},
+ {n:"アブラゼミ",r:1,th:125,f:"茶色い はねの セミ。夏に ジージーと 鳴くよ。",d:()=>cicada({w:"#8a5a32",b:"#3a2c22",e:"#5a3a26"})},
+ {n:"ゲンジボタル",r:1,th:150,f:"おしりが 光る 虫。きれいな 川のそばで、夜に ふわふわ 光るよ。",d:()=>beetle({ey:60,erx:12,ery:22,c1:"#2a2424",c2:"#e07070",prx:10,pry:7,glow:1,spots:[[50,36,1.8]]})},
+ {n:"オオカマキリ",r:1,th:180,f:"前あしの カマで えものを すばやく つかまえる。かくれるのも 上手。",d:()=>mantis()},
+ {n:"スズムシ",r:1,th:215,f:"オスが はねをこすりあわせて リーンリーンと きれいな音で 鳴くよ。",d:()=>side({c1:"#2a2420",c2:"#3a302a",wings:"#e9e2c8",rx:20,ry:11,wl:78,cerci:1,ant2:1})},
+ {n:"ナミアゲハ",r:1,th:255,f:"黄色と黒の 大きなチョウ。ミカンのなかまの葉で 幼虫が育つよ。",d:u=>butterfly({f:"#f6d64a",b:OL,fx:[14,24,34,42].map(x=>`<rect x="${x}" y="10" width="3.4" height="50" fill="${OL}" transform="rotate(25 ${x} 30)"/>`).join("")+`<path d="M2 18 Q14 10 30 16 L28 20 Q14 16 4 24Z" fill="${OL}"/>`,hx:`<path d="M18 70 Q28 84 40 76" stroke="${OL}" stroke-width="5" fill="none"/><circle cx="40" cy="74" r="3" fill="#e2392b"/><circle cx="30" cy="80" r="2.6" fill="#4a7fd0"/>`},u)},
+ {n:"ゴマダラカミキリ",r:1,th:300,f:"体より長い しょっかくが じまん。黒いせなかに 白い点もよう。",d:()=>beetle({ey:62,erx:12,ery:24,c1:"#1d1d26",c2:"#1d1d26",prx:9,ant:"long",sc:"#f4f4f4",spots:[[44,46,1.8],[56,48,1.8],[42,58,2],[57,60,1.8],[45,70,2],[55,74,1.8],[46,80,1.6],[54,82,1.6]]})},
+ {n:"ノコギリクワガタ",r:1,th:350,f:"大あごが ノコギリのように ギザギザ。木のしるに あつまるよ。",d:()=>beetle({ey:64,erx:15,ery:20,c1:"#7a3a1e",c2:"#6a3018",c3:"#6a3018",hrx:10,mand:"M44 32 C34 26 34 14 42 6 M38 20 l-3 -1 M37 14 l-3 -2",mw:3.6})},
+ {n:"カブトムシ",r:1,th:410,f:"りっぱな角が あるのは オスだけ。夜に 木のしるを なめにくるよ。",d:()=>beetle({ey:64,erx:18,ery:22,c1:"#6b3a1f",c2:"#5a3018",c3:"#4a2614",horn:"M50 34 C49 24 49 14 50 6 M50 10 L44 4 M50 10 L56 4",hw:4.6,thorn:"M50 40 L50 32 M50 34 L46 30 M50 34 L54 30",tw:3})},
+ {n:"オニヤンマ",r:2,th:480,f:"日本で いちばん大きい トンボ。黒と黄色の しまもよう、目は みどり色。",d:()=>dragonfly({a:"#1e1e1e",bands:"#f2cf2c",t:"#2a2a2a",e:"#3fb35a"})},
+ {n:"ヤマトタマムシ",r:2,th:560,f:"見る角度で 色がかわる、にじ色に かがやく はねを もっているよ。",d:()=>beetle({ey:60,erx:13,ery:26,c1:"#1f9a6a",c2:"#1f9a6a",c3:"#178257",prx:11,stripe:(ey,rx,ry)=>`<path d="M${50-rx/2.2} ${ey-ry+3} L${50-rx/2.2} ${ey+ry-3} M${50+rx/2.2} ${ey-ry+3} L${50+rx/2.2} ${ey+ry-3}" stroke="#d6457a" stroke-width="3"/>`})},
+ {n:"オオクワガタ",r:2,th:650,f:"黒くて ずっしり大きい クワガタ。何年も 生きることが あるんだ。",d:()=>beetle({ey:64,erx:17,ery:21,c1:"#1b1714",c2:"#1b1714",c3:"#1b1714",hrx:11,mand:"M43 32 C30 28 30 12 40 6 M36 18 l-4 0",mw:4.4})},
+ {n:"ヘラクレスオオカブト",r:2,th:750,f:"世界で いちばん長い カブトムシ。せなかは 黄色っぽい色をしているよ。",d:()=>beetle({ey:70,erx:17,ery:20,c1:"#c9b35a",c2:"#1b1714",c3:"#1b1714",pry:9,horn:"M50 44 C50 30 50 14 50 2",hw:4.4,thorn:"M50 44 C52 30 53 16 50 4",tw:5,spots:[[44,64,1.6],[58,70,1.4],[46,78,1.4]]})}
+];
+</script>
+<script>
+{
+const GR=[["小1",80],["小2",160],["小3",200],["小4",202],["小5",193],["小6",191],["中1",313],["中2",284],["中3",513]];
+const LV=[{m:17,s:26,e:28},{m:12.5,s:19,e:21},{m:9,s:14,e:15}];
+const N=32,NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const svg=$("svg"),board=$("board"),ghost=$("ghost"),hint=$("hint"),inked=$("inked"),pen=$("pen");
+let store={grade:1,pos:{},score:{},mode:"trace",lv:1,pts:0,aw:{}};
+try{Object.assign(store,JSON.parse(localStorage.getItem("kanji-trace-v1")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("kanji-trace-v1",JSON.stringify(store))}catch(e){}};
+const cache={};
+let list=[],idx=0,cur=0,miss=0,strokeMiss=0,samples=[],paths=[],drawing=null,busy=false;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function resample(p,n){
+  const d=[0];for(let i=1;i<p.length;i++)d.push(d[i-1]+dist(p[i],p[i-1]));
+  const T=d[d.length-1],o=[];let j=1;
+  for(let i=0;i<n;i++){const t=T*i/(n-1);while(j<p.length-1&&d[j]<t)j++;
+    const seg=d[j]-d[j-1]||1,r=Math.min(1,Math.max(0,(t-d[j-1])/seg));
+    o.push([p[j-1][0]+(p[j][0]-p[j-1][0])*r,p[j-1][1]+(p[j][1]-p[j-1][1])*r])}
+  return o}
+function sample(el){const L=el.getTotalLength(),o=[];for(let i=0;i<N;i++){const q=el.getPointAtLength(L*i/(N-1));o.push([q.x,q.y])}return o}
+function score(u,s){let m=0;for(let i=0;i<N;i++)m+=dist(u[i],s[i]);return{m:m/N,s:dist(u[0],s[0]),e:dist(u[N-1],s[N-1])}}
+const ok=(r,t)=>r.m<t.m&&r.s<t.s&&r.e<t.e;
+
+function tabs(){$("tabs").innerHTML=GR.map((g,i)=>`<button role="tab" data-g="${i+1}" aria-selected="${store.grade===i+1}">${g[0]}<span>${g[1]}字</span></button>`).join("")}
+async function loadGrade(g){
+  store.grade=g;save();tabs();$("loading").style.display="grid";
+  try{if(!cache[g]){const r=await fetch(`data/g${g}.json`);cache[g]=await r.json()}}
+  catch(e){$("loading").textContent="データを読みこめませんでした";return}
+  $("loading").style.display="none";list=cache[g];
+  idx=Math.min(store.pos[g]||0,list.length-1);renderList();show(idx)}
+function renderList(){
+  const sc=store.score;
+  $("list").innerHTML=list.map((k,i)=>`<button data-i="${i}" class="${sc[k.c]?"s"+sc[k.c]:""}" aria-current="${i===idx}" aria-label="${esc(k.c)}">${esc(k.c)}</button>`).join("");
+  const n=list.filter(k=>sc[k.c]).length,h=list.filter(k=>sc[k.c]===3).length;
+  $("meter").style.width=(n/list.length*100)+"%";
+  $("progTitle").textContent=GR[store.grade-1][0]+"の進み具合";
+  $("progText").textContent=`${list.length}字のうち ${n}字 できた(はなまる ${h}字)`}
+function show(i){
+  idx=(i+list.length)%list.length;store.pos[store.grade]=idx;save();
+  const k=list[idx];cur=0;miss=0;strokeMiss=0;busy=false;
+  $("done").classList.remove("show");pen.setAttribute("points","");inked.innerHTML="";
+  ghost.innerHTML=k.s.map(d=>`<path d="${esc(d)}"/>`).join("");
+  paths=[...ghost.children];samples=paths.map(sample);
+  ghost.style.display=store.mode==="trace"?"":"none";
+  $("big").textContent=k.c;$("kaku").textContent=k.s.length+"画";
+  $("on").textContent=k.on.length?k.on.map(r=>r.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))).join("・"):"―";
+  const kn=k.kun.filter(r=>!r.endsWith("-"));$("kun").textContent=kn.length?kn.map(r=>r.replace(".","(")+(r.includes(".")?")":"")).join("・"):"―";
+  $("pos").textContent=`${GR[store.grade-1][0]} ${idx+1} / ${list.length}`;
+  for(const b of $("list").children)b.setAttribute("aria-current",+b.dataset.i===idx);
+  $("list").children[idx]?.scrollIntoView({block:"nearest"});
+  say(store.mode==="trace"?"赤い まるから なぞってね":"書き順どおりに 書いてみよう");drawHint()}
+function say(t,c){const m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
+function drawHint(){
+  hint.innerHTML="";const k=list[idx];if(cur>=k.s.length)return;
+  if(store.mode==="test"&&strokeMiss<2)return;
+  const p=samples[cur][0];
+  hint.innerHTML=`<path d="${esc(k.s[cur])}" fill="none" stroke="var(--shu-soft)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--shu)"/><text x="${p[0]}" y="${p[1]+2.2}" font-size="6.2" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">${cur+1}</text>`}
+function addInk(d,animate){
+  const p=document.createElementNS(NS,"path");p.setAttribute("d",d);inked.appendChild(p);
+  if(animate){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition="stroke-dashoffset .5s ease";p.style.strokeDashoffset=0}}
+function pt(e){const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]}
+board.addEventListener("pointerdown",e=>{
+  if(busy||!list.length||cur>=list[idx].s.length||e.target.closest(".done"))return;
+  board.setPointerCapture(e.pointerId);drawing=[pt(e)];pen.setAttribute("points",drawing.join(" "))});
+board.addEventListener("pointermove",e=>{if(!drawing)return;const p=pt(e);if(dist(p,drawing[drawing.length-1])>.6){drawing.push(p);pen.setAttribute("points",drawing.join(" "))}});
+board.addEventListener("pointerup",finish);board.addEventListener("pointercancel",()=>{drawing=null;pen.setAttribute("points","")});
+function finish(){
+  if(!drawing)return;const raw=drawing;drawing=null;pen.setAttribute("points","");
+  let len=0;for(let i=1;i<raw.length;i++)len+=dist(raw[i],raw[i-1]);
+  if(len<3)return;
+  const u=resample(raw,N),t=LV[store.lv],k=list[idx];
+  if(ok(score(u,samples[cur]),t)){
+    addInk(k.s[cur],false);cur++;strokeMiss=0;
+    if(cur>=k.s.length)complete();else{say(cur+"画め できた!","good");drawHint()}
+    return}
+  miss++;strokeMiss++;board.classList.remove("shake");board.getBoundingClientRect();board.classList.add("shake");
+  const rev=score(u.slice().reverse(),samples[cur]);
+  let later=-1;for(let j=cur+1;j<k.s.length;j++)if(ok(score(u,samples[j]),t)){later=j;break}
+  if(ok(rev,t))say("むきが ぎゃくだよ。赤い まるから 書こう","bad");
+  else if(later>=0)say(`それは ${later+1}画め。つぎは ${cur+1}画めだよ`,"bad");
+  else say(strokeMiss>=2?"お手本の線を よく見て なぞってね":"もういちど! 赤い まるから","bad");
+  drawHint()}
+function hanaPath(){
+  const R2=Math.random,tilt=(-8-R2()*12)*Math.PI/180,ex=1.04+R2()*.08,ph=R2()*6.28,P=[];
+  const T=2.3*2*Math.PI,re=22;
+  for(let i=0;i<=180;i++){const u=i/180,a=-T+u*T,r=(4+(re-4)*u**.9)*(1+.04*Math.sin(3*a+ph));P.push([r*Math.cos(a),r*Math.sin(a)])}
+  for(let i=1;i<=720;i++){const t=i/720*2*Math.PI*1.06,w=1+.035*Math.sin(2*t+ph)+.025*Math.sin(5*t+ph*2),d=9*(1+.12*Math.sin(3*t+ph));
+    P.push([(33*Math.cos(t)-d*Math.cos(8*t))*w,(33*Math.sin(t)-d*Math.sin(8*t))*w])}
+  const c=Math.cos(tilt),s=Math.sin(tilt);
+  return "M"+P.map(([x,y])=>{x*=ex;return(50+x*c-y*s).toFixed(1)+" "+(50+x*s+y*c).toFixed(1)}).join(" L")}
+function complete(){
+  const k=list[idx],s=miss===0?3:miss<=2?2:1;
+  if(!store.score[k.c]||store.score[k.c]<s)store.score[k.c]=s;save();renderList();
+  hint.innerHTML="";say("");
+  const today=new Date().toLocaleDateString("sv"),before=caught();let g=0;
+  if(store.aw[k.c]!==today){store.aw[k.c]=today;g=s;store.pts+=g;save()}
+  $("gain").textContent=g?`+${g}てん ゲット!`:"この漢字の てんすうは 今日はもう もらったよ";
+  renderBugs();const after=caught();if(after>before)setTimeout(()=>showCatch(BUGS[after-1]),s===3?2700:1700);
+  $("doneText").textContent=["","がんばったね! もういちど やってみよう","よくできました!","はなまる! まちがい なし"][s];
+  const hp=$("hanaPath");hp.setAttribute("d",s===3?hanaPath():s===2?"M20 52 L42 72 L80 28":"M50 14 A36 36 0 1 1 49.9 14");
+  setTimeout(()=>{$("done").classList.add("show");const L=hp.getTotalLength();hp.style.transition="none";hp.style.strokeDasharray=L;hp.style.strokeDashoffset=L;hp.getBoundingClientRect();hp.style.transition="stroke-dashoffset "+(s===3?"1.8s cubic-bezier(.4,.1,.6,1)":"0.8s ease");hp.style.strokeDashoffset=0},450)}
+const RAR=["★ ふつう","★★ レア","★★★ ちょうレア"];let uid=0;
+const bugSvg=b=>b.d("b"+(uid++));
+const caught=()=>BUGS.filter(b=>(store.pts||0)>=b.th).length;
+function renderBugs(){
+  const p=store.pts||0,c=caught();
+  $("ptsChip").textContent=`てんすう ${p}`;$("zOpen").textContent=`むしずかん ${c}/${BUGS.length}`;
+  const i=BUGS.findIndex(b=>p<b.th),nb=$("nbSvg");
+  if(i<0){nb.classList.remove("sil");nb.innerHTML=bugSvg(BUGS[BUGS.length-1]);$("nbTitle").textContent="ぜんぶ あつめた!";$("nbMeter").style.width="100%";$("nbText").textContent="むしはかせ だね! すごい!";return}
+  const lo=i?BUGS[i-1].th:0,nx=BUGS[i];
+  nb.classList.add("sil");nb.innerHTML=bugSvg(nx);$("nbTitle").textContent="つぎの虫は なにかな?";
+  $("nbMeter").style.width=((p-lo)/(nx.th-lo)*100)+"%";$("nbText").textContent=`あと ${nx.th-p}てんで つかまえられる!`}
+function showCatch(b){
+  $("cRar").textContent=RAR[b.r];$("cRar").className="rar r"+b.r;$("cName").textContent=b.n;$("cFact").textContent=b.f;
+  $("cSvg").innerHTML=bugSvg(b);$("catch").classList.add("show");$("cOk").focus()}
+function openZukan(){
+  const p=store.pts||0;$("zSub").textContent=`${caught()} / ${BUGS.length}ひき  てんすう ${p}`;
+  $("zGrid").innerHTML=BUGS.map(b=>p>=b.th?`<div class="zc r${b.r}"><svg viewBox="0 0 100 100" aria-hidden="true">${bugSvg(b)}</svg><p class="rar r${b.r}" style="text-align:center">${RAR[b.r]}</p><h3>${esc(b.n)}</h3><p>${esc(b.f)}</p></div>`
+    :`<div class="zc"><svg viewBox="0 0 100 100" class="sil" aria-hidden="true">${bugSvg(b)}</svg><h3>？？？</h3><p style="text-align:center">${b.th}てんで つかまえられる</p></div>`).join("");
+  $("zukan").classList.add("show");$("zClose").focus()}
+const closeModals=()=>{$("catch").classList.remove("show");$("zukan").classList.remove("show")};
+$("zOpen").onclick=openZukan;$("zClose").onclick=closeModals;$("cOk").onclick=closeModals;
+for(const m of [$("catch"),$("zukan")])m.addEventListener("click",e=>{if(e.target===m)closeModals()});
+async function demo(){
+  if(busy)return;busy=true;const k=list[idx];inked.innerHTML="";hint.innerHTML="";$("done").classList.remove("show");say("お手本を 見てね");
+  for(let i=0;i<k.s.length;i++){addInk(k.s[i],true);await new Promise(r=>setTimeout(r,650))}
+  await new Promise(r=>setTimeout(r,600));const keep=idx;busy=false;if(keep===idx)show(idx)}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)loadGrade(+b.dataset.g)});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)show(+b.dataset.i)});
+$("prev").onclick=()=>!busy&&show(idx-1);$("next").onclick=()=>!busy&&show(idx+1);$("next2").onclick=()=>show(idx+1);
+$("reset").onclick=()=>!busy&&show(idx);$("again").onclick=()=>show(idx);$("demo").onclick=demo;
+function seg(id,key,fn){const el=$(id);const set=()=>{for(const b of el.children)b.setAttribute("aria-pressed",String(b.dataset.v)===String(store[key]))};set();
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;store[key]=key==="lv"?+b.dataset.v:b.dataset.v;save();set();fn&&fn()})}
+seg("modeSeg","mode",()=>list.length&&show(idx));seg("lvSeg","lv");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModals();if(busy||document.querySelector(".modal.show"))return;if(e.key==="ArrowRight")show(idx+1);if(e.key==="ArrowLeft")show(idx-1)});
+const root=document.documentElement,initTheme=root.dataset.theme,TH=["auto","light","dark"],TL={auto:"がめん: じどう",light:"がめん: あかるい",dark:"がめん: くらい"};
+function applyTheme(){const t=store.theme||"auto";if(t==="auto"){if(initTheme)root.dataset.theme=initTheme;else delete root.dataset.theme}else root.dataset.theme=t;$("themeBtn").textContent=TL[t]}
+$("themeBtn").onclick=()=>{store.theme=TH[(TH.indexOf(store.theme||"auto")+1)%3];save();applyTheme()};
+applyTheme();renderBugs();loadGrade(store.grade||1);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
