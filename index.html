@@ -308,7 +308,7 @@ const BUGS=[
 ];
 </script>
 <script>
-{
+(function(){
 const GR=[["小1",80],["小2",160],["小3",200],["小4",202],["小5",193],["小6",191],["中1",313],["中2",284],["中3",513]];
 const LV=[{m:17,s:26,e:28},{m:12.5,s:19,e:21},{m:9,s:14,e:15}];
 const N=32,NS="http://www.w3.org/2000/svg";
@@ -451,7 +451,7 @@ function applyTheme(){const t=store.theme||"auto";if(t==="auto"){if(initTheme)ro
 $("themeBtn").onclick=()=>{store.theme=TH[(TH.indexOf(store.theme||"auto")+1)%3];save();applyTheme()};
 applyTheme();renderBugs();loadGrade(store.grade||1);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-}
+})();
 </script>
 </body>
 </html>
