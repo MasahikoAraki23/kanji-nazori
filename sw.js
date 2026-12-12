@@ -1,6 +1,6 @@
 // オフラインでも使えるように、アプリのファイルを端末に保存する。
 // 画面は保存したものをすぐに出し、ネットにつながっていれば裏で新しい版に入れかえる。
-const CACHE = "kanji-nazori-v7";
+const CACHE = "kanji-nazori-v8";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
