@@ -28,7 +28,7 @@
 - 書き順データ:[KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel — [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - 読みのデータ:KANJIDIC(Electronic Dictionary Research and Development Group)— [CC BY-SA](https://www.edrdg.org/edrdg/licence.html)
 
-`data/` フォルダの漢字データは上記をもとに作ったもので、CC BY-SA 3.0 で提供します。
+`index.html` に入っている漢字データは上記をもとに作ったもので、CC BY-SA 3.0 で提供します。
 
 ## 作者
 
