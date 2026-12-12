@@ -204,12 +204,12 @@ main,.board-wrap,.ctrl,.opts,.pts,aside,.head,.ex,.nb,.list,.zgrid,.top,.done,.d
       <div class="meter"><i id="meter" style="width:0"></i></div>
       <div class="pos" id="progText"></div>
       <div class="list" id="list" style="margin-top:12px"></div>
-      <div class="legend"><span><i style="background:var(--shu)"></i>はなまる</span><span><i style="background:#e9a23b"></i>よくできました</span><span><i style="background:var(--sub)"></i>がんばった</span></div>
+      <div class="legend"><span><i style="background:var(--shu)"></i>はなまる</span><span><i style="background:#e9a23b"></i>よくできました</span><span><i style="background:var(--sub)"></i>できました</span></div>
     </div>
   </aside>
 </main>
 <footer>
-  書き終えると、はなまる3点・よくできました2点・がんばったね1点。同じ漢字の点数は1日1回までです。点数がたまると虫が図鑑に入ります。<br>漢字は画数の少ない順にならんでいます。小学校は2020年度からの学年別漢字配当表、中学校は常用漢字の残り1110字を漢検の級(中1＝4級、中2＝3級、中3＝準2級・2級)で分けています。
+  書き終えると、はなまる3点・よくできました2点・できました1点。同じ漢字の点数は1日1回までです。点数がたまると虫が図鑑に入ります。<br>漢字は画数の少ない順にならんでいます。小学校は2020年度からの学年別漢字配当表、中学校は常用漢字の残り1110字を漢検の級(中1＝4級、中2＝3級、中3＝準2級・2級)で分けています。
   書き順データ：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>(© Ulrich Apel, CC BY-SA 3.0)。読み：KANJIDIC(EDRDG, CC BY-SA)。
 </footer>
 <script>
@@ -711,6 +711,18 @@ var __values = (this && this.__values) || function(o) {
             say(strokeMiss >= 2 ? "お手本の線を よく見て なぞってね" : "もういちど! 赤い まるから", "bad");
         drawHint();
     }
+    function penCircle(r) {
+        var R2 = Math.random, a0 = (-130 + R2() * 40) * Math.PI / 180, tilt = (-10 - R2() * 10) * Math.PI / 180, ex = 1.05 + R2() * .06, ph = R2() * 6.28, ov = .06 + R2() * .05, P = [];
+        for (var i = 0; i <= 120; i++) {
+            var u = i / 120, a = a0 + u * 2 * Math.PI * (1 + ov), rr = r * (1 + .035 * Math.sin(2 * a + ph) + .02 * Math.sin(3 * a + ph * 1.7)) * (1 - .05 * u);
+            P.push([rr * Math.cos(a) * ex, rr * Math.sin(a)]);
+        }
+        var c = Math.cos(tilt), s = Math.sin(tilt);
+        return "M" + P.map(function (_a) {
+            var _b = __read(_a, 2), x = _b[0], y = _b[1];
+            return (50 + x * c - y * s).toFixed(1) + " " + (50 + x * s + y * c).toFixed(1);
+        }).join(" L");
+    }
     function hanaPath() {
         var R2 = Math.random, tilt = (-8 - R2() * 12) * Math.PI / 180, ex = 1.04 + R2() * .08, ph = R2() * 6.28, P = [];
         var T = 2.3 * 2 * Math.PI, re = 22;
@@ -750,9 +762,9 @@ var __values = (this && this.__values) || function(o) {
         var after = caught();
         if (after > before)
             setTimeout(function () { return showCatch(BUGS[after - 1]); }, s === 3 ? 2700 : 1700);
-        $("doneText").textContent = ["", "がんばったね! もういちど やってみよう", "よくできました!", "はなまる! まちがい なし"][s];
+        $("doneText").textContent = ["", "できました! つぎは まちがい ゼロを めざそう", "よくできました!", "はなまる! まちがい なし"][s];
         var hp = $("hanaPath");
-        hp.setAttribute("d", s === 3 ? hanaPath() : s === 2 ? "M20 52 L42 72 L80 28" : "M50 14 A36 36 0 1 1 49.9 14");
+        hp.setAttribute("d", s === 3 ? hanaPath() : s === 2 ? penCircle(38) + " " + penCircle(25) : penCircle(36));
         setTimeout(function () { chime(s); $("done").classList.add("show"); var L = hp.getTotalLength(); hp.style.transition = "none"; hp.style.strokeDasharray = L; hp.style.strokeDashoffset = L; hp.getBoundingClientRect(); hp.style.transition = "stroke-dashoffset " + (s === 3 ? "1.8s cubic-bezier(.4,.1,.6,1)" : "0.8s ease"); hp.style.strokeDashoffset = 0; }, 450);
     }
     var RAR = ["★ ふつう", "★★ レア", "★★★ ちょうレア"];
