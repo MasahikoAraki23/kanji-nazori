@@ -18,6 +18,15 @@
 - iPad・iPhone(Safari):共有ボタン →「ホーム画面に追加」
 - Android(Chrome):メニュー →「ホーム画面に追加」または「アプリをインストール」
 
+## 古いiPad(iPad 3 / iOS 9)で使う場合
+
+iOS 9 のSafariでは通常版が動かないため、専用の版を用意しています。
+
+- アドレス:https://masahikoaraki23.github.io/kanji-nazori/old/
+- Safariで開き、共有ボタン →「ホーム画面に追加」
+- 画面の明るさ(くらい)の切り替えはありません
+- `old/index.html` は `python3 tools/build_old.py` で通常版から自動で作ります(通常版を直したら作り直す)
+
 ## 漢字の学年分け
 
 - 小学校:2020年度からの学年別漢字配当表(1026字)
