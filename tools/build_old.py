@@ -49,7 +49,8 @@ aside>.card{margin-bottom:18px}
 .catch .sheet>svg{width:220px;height:220px}
 .top>*{margin:4px 0}
 #themeBtn{display:none}
-main,.board-wrap,.ctrl,.opts,.pts,aside,.head,.ex,.nb,.list,.zgrid,.top,.done,.done .row,.legend,.tabs,.facts,.names,.nrow,.nmrow{gap:0!important}
+main,.board-wrap,.ctrl,.opts,.pts,aside,.head,.ex,.nb,.list,.zgrid,.top,.done,.done .row,.legend,.tabs,.facts,.names,.nrow,.nmrow,.groups{gap:0!important}
+.groups>*{margin:0 6px 6px 0}
 .names>*{margin-bottom:8px}.nrow>.nbtn{margin-right:8px}.nmrow>*{margin-left:8px}
 @media(max-width:760px){.board-wrap,aside,main.right .board-wrap{width:100%;margin:0 0 16px}}
 """
