@@ -80,8 +80,6 @@ i = h.index("<script>\n(function(){\n  function show(m)")
 h = h[:i] + POLY + h[i:]
 
 # ---- 本体スクリプトの書きかえ ----
-rep('  $("list").children[idx]?.scrollIntoView({block:"nearest"});',
-    '  {const L=$("list"),c=L.children[idx];if(c){const top=c.offsetTop-L.offsetTop;if(top<L.scrollTop)L.scrollTop=top;else if(top+c.offsetHeight>L.scrollTop+L.clientHeight)L.scrollTop=top+c.offsetHeight-L.clientHeight}}')
 rep('function pt(e){const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]}',
     'function pt(e){const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(svg.getScreenCTM().inverse());return[r.x,r.y]}')
 rep('board.addEventListener("pointerdown",e=>{', 'const onDown=e=>{')

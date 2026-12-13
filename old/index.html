@@ -859,6 +859,14 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
         $("progTitle").textContent = GL(store.grade) + "の進み具合";
         $("progText").textContent = "".concat(list.length, "\u5B57\u306E\u3046\u3061 ").concat(n, "\u5B57 \u3067\u304D\u305F(\u306F\u306A\u307E\u308B ").concat(h, "\u5B57)");
     }
+    function centerBoard() {
+        try {
+            var r = board.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
+            var y = (window.pageYOffset || 0) + r.top - (r.height < vh - 16 ? (vh - r.height) / 2 : 8);
+            window.scrollTo(0, Math.max(0, Math.round(y)));
+        }
+        catch (e) { }
+    }
     function show(i) {
         var e_6, _a;
         if (!list.length)
@@ -915,6 +923,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
                     L.scrollTop = top + c.offsetHeight - L.clientHeight;
             }
         }
+        centerBoard();
         say(store.mode === "trace" ? "赤い まるから なぞってね" : "書き順どおりに 書いてみよう");
         drawHint();
     }

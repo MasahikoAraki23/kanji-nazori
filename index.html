@@ -435,6 +435,8 @@ function renderList(){
   $("meter").style.width=(n/list.length*100)+"%";
   $("progTitle").textContent=GL(store.grade)+"の進み具合";
   $("progText").textContent=`${list.length}字のうち ${n}字 できた(はなまる ${h}字)`}
+function centerBoard(){try{const r=board.getBoundingClientRect(),vh=window.innerHeight||document.documentElement.clientHeight;
+  const y=(window.pageYOffset||0)+r.top-(r.height<vh-16?(vh-r.height)/2:8);window.scrollTo(0,Math.max(0,Math.round(y)))}catch(e){}}
 function show(i){
   if(!list.length)return;
   idx=(i+list.length)%list.length;store.pos[store.grade]=idx;save();
@@ -450,7 +452,8 @@ function show(i){
   $("exText").innerHTML=k.ex?esc(k.ex).split(esc(k.c)).join(`<mark>${esc(k.c)}</mark>`):"";
   const key=store.grade+"-"+idx;if(key!==lastSpoken){lastSpoken=key;if(store.sound!==false)speak()}
   for(const b of $("list").children)b.setAttribute("aria-current",+b.dataset.i===idx);
-  $("list").children[idx]?.scrollIntoView({block:"nearest"});
+  {const L=$("list"),c=L.children[idx];if(c){const top=c.offsetTop-L.offsetTop;if(top<L.scrollTop)L.scrollTop=top;else if(top+c.offsetHeight>L.scrollTop+L.clientHeight)L.scrollTop=top+c.offsetHeight-L.clientHeight}}
+  centerBoard();
   say(store.mode==="trace"?"赤い まるから なぞってね":"書き順どおりに 書いてみよう");drawHint()}
 function say(t,c){const m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
 function drawHint(){
