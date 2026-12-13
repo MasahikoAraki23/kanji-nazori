@@ -252,7 +252,7 @@ function butterfly(o,u){
   s+=`<ellipse cx="50" cy="56" rx="3" ry="18" fill="${o.b||OL}" stroke="${OL}" stroke-width="1.5"/><circle cx="50" cy="38" r="3.6" fill="${o.b||OL}" stroke="${OL}" stroke-width="1.5"/>`;
   return s}
 function dragonfly(o){
-  let s=mirror(`<path d="M48 36 C36 28 18 26 6 30 C4 34 18 38 47 40Z" fill="#cfe9f5" fill-opacity=".7" stroke="${OL}" stroke-width="1.6"/><path d="M48 44 C36 42 18 44 8 50 C8 54 22 52 47 47Z" fill="#cfe9f5" fill-opacity=".7" stroke="${OL}" stroke-width="1.6"/>`+(o.spot?`<path d="M10 30 l4 -0.6 l0 3 l-4 0.4Z" fill="${OL}"/>`:""));
+  let s=mirror(`<path d="M48 36 C36 28 18 26 6 30 C4 34 18 38 47 40Z" fill="${o.w||"#cfe9f5"}" fill-opacity="${o.w?.85:.7}" stroke="${OL}" stroke-width="1.6"/><path d="M48 44 C36 42 18 44 8 50 C8 54 22 52 47 47Z" fill="${o.w||"#cfe9f5"}" fill-opacity="${o.w?.85:.7}" stroke="${OL}" stroke-width="1.6"/>`+(o.spot?`<path d="M10 30 l4 -0.6 l0 3 l-4 0.4Z" fill="${OL}"/>`:""));
   s+=`<rect x="46.5" y="44" width="7" height="50" rx="3.5" fill="${o.a}" stroke="${OL}" stroke-width="1.8"/>`;
   if(o.bands)for(let y=50;y<90;y+=7)s+=`<rect x="47" y="${y}" width="6" height="2.6" fill="${o.bands}"/>`;
   if(o.tip)s+=`<rect x="47" y="80" width="6" height="13" rx="3" fill="${o.tip}"/>`;
@@ -305,6 +305,23 @@ function pillbug(){
   s+=`<clipPath id="pbc"><ellipse cx="50" cy="56" rx="22" ry="32"/></clipPath><ellipse cx="50" cy="56" rx="22" ry="32" fill="#7d8188"/><g clip-path="url(#pbc)">${[34,42,50,58,66,74,82].map(y=>ln(`M26 ${y} Q50 ${y+5} 74 ${y}`,1.6)).join("")}</g><ellipse cx="50" cy="56" rx="22" ry="32" fill="none" stroke="${OL}" stroke-width="2"/>`;
   s+=`<ellipse cx="42" cy="44" rx="5" ry="9" fill="#fff" opacity=".22"/>`;
   return s}
+function amenbo(){
+  let s=mirror(`<circle cx="10" cy="30" r="4" fill="none" stroke="#7fbfe6" stroke-width="1.2"/><circle cx="8" cy="86" r="4" fill="none" stroke="#7fbfe6" stroke-width="1.2"/>`);
+  s+=mirror(leg("47,48 30,40 10,30",1.8)+leg("47,54 28,68 8,86",1.8)+leg("47,42 43,37 41,33",1.8));
+  s+=`<ellipse cx="50" cy="54" rx="3.8" ry="22" fill="#4a3a2e" stroke="${OL}" stroke-width="1.6"/><circle cx="50" cy="30" r="3.6" fill="#4a3a2e" stroke="${OL}" stroke-width="1.4"/>`+mirror(ln("M49 28 L44 18",1.4));
+  return s}
+function nanafushi(){
+  let s=mirror(leg("48,40 36,30 30,18",1.4)+leg("48,52 36,58 28,70",1.4)+leg("48,62 38,74 34,90",1.4));
+  s+=`<rect x="47.5" y="14" width="5" height="80" rx="2.5" fill="#8a7a4a" stroke="${OL}" stroke-width="1.4"/>`+mirror(ln("M49 15 L44 2",1.2));
+  return s}
+function hornet(){
+  let s=mirror(leg("45,52 36,58 32,66")+leg("45,58 38,66 36,76"));
+  s+=mirror(`<path d="M47 46 C36 30 16 30 12 40 C10 48 30 52 46 50Z" fill="#f0e6c8" fill-opacity=".8" stroke="${OL}" stroke-width="1.6"/>`);
+  s+=`<clipPath id="hornab"><ellipse cx="50" cy="72" rx="12" ry="18"/></clipPath><ellipse cx="50" cy="72" rx="12" ry="18" fill="#f0a020"/><g clip-path="url(#hornab)">${[62,70,78].map(y=>`<rect x="36" y="${y}" width="28" height="3.6" fill="${OL}"/>`).join("")}</g><ellipse cx="50" cy="72" rx="12" ry="18" fill="none" stroke="${OL}" stroke-width="2"/>`;
+  s+=`<ellipse cx="50" cy="48" rx="8.5" ry="8" fill="#3a2418" stroke="${OL}" stroke-width="2"/><ellipse cx="50" cy="33" rx="8" ry="6.5" fill="#f0a020" stroke="${OL}" stroke-width="2"/>`;
+  s+=mirror(`<ellipse cx="45" cy="32" rx="2.4" ry="3.4" fill="${OL}"/>`)+mirror(ln("M47 28 L42 20 L38 18",1.6));
+  return s}
+const RBW=`<defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fbf6a"/><stop offset=".5" stop-color="#d9c33a"/><stop offset="1" stop-color="#d9457a"/></linearGradient></defs>`;
 const BUGS=[
  {n:"クロオオアリ",r:0,th:3,f:"自分の体より ずっと重い えさを、なかまと力を合わせて 巣まで運ぶよ。",d:()=>ant()},
  {n:"ダンゴムシ",r:0,th:10,f:"さわると くるっと丸くなる。じつは昆虫ではなく、エビやカニのなかま。",d:()=>pillbug()},
@@ -325,7 +342,38 @@ const BUGS=[
  {n:"オニヤンマ",r:2,th:480,f:"日本で いちばん大きい トンボ。黒と黄色の しまもよう、目は みどり色。",d:()=>dragonfly({a:"#1e1e1e",bands:"#f2cf2c",t:"#2a2a2a",e:"#3fb35a"})},
  {n:"ヤマトタマムシ",r:2,th:560,f:"見る角度で 色がかわる、にじ色に かがやく はねを もっているよ。",d:()=>beetle({ey:60,erx:13,ery:26,c1:"#1f9a6a",c2:"#1f9a6a",c3:"#178257",prx:11,stripe:(ey,rx,ry)=>`<path d="M${50-rx/2.2} ${ey-ry+3} L${50-rx/2.2} ${ey+ry-3} M${50+rx/2.2} ${ey-ry+3} L${50+rx/2.2} ${ey+ry-3}" stroke="#d6457a" stroke-width="3"/>`})},
  {n:"オオクワガタ",r:2,th:650,f:"黒くて ずっしり大きい クワガタ。何年も 生きることが あるんだ。",d:()=>beetle({ey:64,erx:17,ery:21,c1:"#1b1714",c2:"#1b1714",c3:"#1b1714",hrx:11,mand:"M43 32 C30 28 30 12 40 6 M36 18 l-4 0",mw:4.4})},
- {n:"ヘラクレスオオカブト",r:2,th:750,f:"世界で いちばん長い カブトムシ。せなかは 黄色っぽい色をしているよ。",d:()=>beetle({ey:70,erx:17,ery:20,c1:"#c9b35a",c2:"#1b1714",c3:"#1b1714",pry:9,horn:"M50 44 C50 30 50 14 50 2",hw:4.4,thorn:"M50 44 C52 30 53 16 50 4",tw:5,spots:[[44,64,1.6],[58,70,1.4],[46,78,1.4]]})}
+ {n:"ヘラクレスオオカブト",r:2,th:750,f:"世界で いちばん長い カブトムシ。せなかは 黄色っぽい色をしているよ。",d:()=>beetle({ey:70,erx:17,ery:20,c1:"#c9b35a",c2:"#1b1714",c3:"#1b1714",pry:9,horn:"M50 44 C50 30 50 14 50 2",hw:4.4,thorn:"M50 44 C52 30 53 16 50 4",tw:5,spots:[[44,64,1.6],[58,70,1.4],[46,78,1.4]]})},
+ {n:"ナミテントウ",r:0,th:850,f:"同じ ナミテントウでも、せなかの もようが 一ぴきずつ ちがうんだ。",d:()=>beetle({ey:58,erx:20,ery:20,c1:"#1d1d1d",c3:OL,c2:OL,prx:12,pry:6,sc:"#e2392b",spots:[[40,54,5.5],[60,54,5.5]],face:hy=>`<circle cx="45" cy="${hy+5}" r="2" fill="#fff"/><circle cx="55" cy="${hy+5}" r="2" fill="#fff"/>`})},
+ {n:"アキアカネ",r:0,th:950,f:"秋に なると オスの 体が まっ赤に なる「赤とんぼ」の なかま。",d:()=>dragonfly({a:"#d8452f",t:"#b8452f",e:"#8a2a1e"})},
+ {n:"コガネムシ",r:0,th:1050,f:"みどり色に 光る こうちゅう。木や 花の 葉っぱを 食べるよ。",d:()=>beetle({ey:60,erx:17,ery:21,c1:"#3f9b4a",c2:"#3f9b4a",c3:"#2f7a38",prx:13})},
+ {n:"オンブバッタ",r:0,th:1150,f:"小さい オスが 大きい メスの せなかに のって いる ことが 多いよ。",d:()=>side({c1:"#7fc04e",c2:"#6aae3c",wings:"#9bd16c",rx:24,ry:7,hr:9,hr2:5,wl:84})+`<g transform="translate(27 15) scale(.55)">`+side({c1:"#8fd05e",c2:"#7abe4c",wings:"#abe17c",rx:24,ry:7,hr:9,hr2:5,wl:84})+`</g>`},
+ {n:"ミンミンゼミ",r:0,th:1250,f:"夏に「ミーン ミーン」と 鳴く セミ。はねが すきとおって いるよ。",d:()=>cicada({w:"#e8f2f0",wo:.55,b:"#2f5a3a",e:"#3b6b4a"})},
+ {n:"カナブン",r:0,th:1350,f:"木の しるに あつまる こうちゅう。ぶーんと 音を 立てて 飛ぶよ。",d:()=>beetle({ey:60,erx:17,ery:21,c1:"#6f7a2a",c2:"#5f6a24",c3:"#4f5a1e",prx:14})},
+ {n:"キアゲハ",r:0,th:1460,f:"ニンジンや パセリの なかまの 葉で 幼虫が 育つ チョウ。",d:u=>butterfly({f:"#f7e27a",b:OL,fx:`<path d="M48 44 C42 34 38 28 34 24 L36 30 L46 48Z" fill="${OL}"/>`+[20,30].map(x=>`<rect x="${x}" y="10" width="3" height="40" fill="${OL}" transform="rotate(25 ${x} 30)"/>`).join("")+`<path d="M2 18 Q14 10 30 16 L28 20 Q14 16 4 24Z" fill="${OL}"/>`,hx:`<path d="M18 70 Q28 84 40 76" stroke="${OL}" stroke-width="5" fill="none"/><circle cx="40" cy="74" r="3" fill="#e2392b"/>`},u)},
+ {n:"トノサマバッタ",r:0,th:1570,f:"大きくて 力の 強い バッタ。遠くまで 飛ぶ ことが できるよ。",d:()=>side({c1:"#8a8f4a",c2:"#7a7f3c",wings:"#a59a62",rx:30,ry:9,hr:9,hr2:7,wl:94})},
+ {n:"アメンボ",r:0,th:1680,f:"長い あしで 水の 上を すいすい 歩く 虫だよ。",d:()=>amenbo()},
+ {n:"コクワガタ",r:0,th:1800,f:"日本で よく 見られる 小さめの クワガタ。",d:()=>beetle({ey:64,erx:13,ery:18,c1:"#2a211c",c2:"#2a211c",c3:"#2a211c",hrx:8,mand:"M45 34 C38 30 38 22 43 16 M40 24 l-3 0",mw:3})},
+ {n:"ツクツクボウシ",r:1,th:1920,f:"夏の 終わりに「ツクツク ボーシ」と 鳴く セミ。",d:()=>cicada({w:"#eef3f2",wo:.5,b:"#3d4a2a",e:"#4a5a3a"})},
+ {n:"キリギリス",r:1,th:2040,f:"夏の 草むらで「ギーッ チョン」と 鳴くよ。",d:()=>side({c1:"#6fae3c",c2:"#5e9a32",wings:"#8cc45a",rx:24,ry:10,hr:9,hr2:8,wl:82,ant2:1})},
+ {n:"ハグロトンボ",r:1,th:2160,f:"はねが 黒い トンボ。ひらひらと チョウの ように 飛ぶよ。",d:()=>dragonfly({a:"#1f6b5a",t:"#1f5a4a",e:"#222",w:"#2a2a2a"})},
+ {n:"アオスジアゲハ",r:1,th:2290,f:"黒い はねに 青い すじが 光る チョウ。とても すばやく 飛ぶよ。",d:u=>butterfly({f:"#1f1f24",h:"#1f1f24",b:OL,fx:`<path d="M46 46 L30 30 L20 18" stroke="#4fc6c0" stroke-width="7" fill="none"/>`,hx:`<path d="M46 56 L34 64" stroke="#4fc6c0" stroke-width="6"/>`},u)},
+ {n:"ヒグラシ",r:1,th:2420,f:"夕方や 朝に「カナ カナ カナ」と すずしい 声で 鳴く セミ。",d:()=>cicada({w:"#eaf2ef",wo:.5,b:"#8a5a2e",e:"#4a6a4a"})},
+ {n:"ハンミョウ",r:1,th:2550,f:"人の 前を 飛んでは とまるので「みちおしえ」とも よばれるよ。",d:()=>beetle({ey:60,erx:13,ery:20,c1:"#2a4fa0",c2:"#c94030",c3:"#2f8a5a",prx:9,sc:"#f4f0e0",spots:[[44,50,2.4],[56,50,2.4],[45,68,2.2],[55,68,2.2]],stripe:(ey,rx,ry)=>`<rect x="${50-rx+1}" y="${ey-3}" width="${rx*2-2}" height="5" fill="#c94030"/>`})},
+ {n:"ゲンゴロウ",r:1,th:2690,f:"水の 中を 泳ぐ こうちゅう。うしろあしを オールの ように 使うよ。",d:()=>beetle({ey:58,erx:19,ery:24,c1:"#2f3a22",c2:"#2f3a22",c3:"#2f3a22",prx:15,stripe:(ey,rx,ry)=>`<ellipse cx="50" cy="${ey}" rx="${rx-1.5}" ry="${ry-1.5}" fill="none" stroke="#e0c040" stroke-width="2.4"/>`})},
+ {n:"ナナフシ",r:1,th:2830,f:"木の えだに そっくりな 体で、てきから 身を かくすよ。",d:()=>nanafushi()},
+ {n:"マイマイカブリ",r:1,th:2980,f:"カタツムリを 食べる こうちゅう。頭を からに 入れて 食べるんだ。",d:()=>beetle({ey:66,erx:12,ery:22,c1:"#1e1a2a",c2:"#2a2236",c3:"#3a2a4a",prx:7,pry:9,hrx:5})},
+ {n:"ギンヤンマ",r:1,th:3130,f:"池の 上を すいすい 飛ぶ 大きな トンボ。むねが みどり色だよ。",d:()=>dragonfly({a:"#7a5a3a",bands:"#9ad0f0",t:"#4caf50",e:"#3a8a4a"})},
+ {n:"ルリボシカミキリ",r:1,th:3290,f:"青い 体に 黒い もようが ある、とても きれいな カミキリムシ。",d:()=>beetle({ey:62,erx:12,ery:24,c1:"#7fb8e6",c2:"#7fb8e6",c3:"#2a2a2a",prx:9,ant:"long",sc:OL,spots:[[50,42,3],[44,56,3.4],[56,56,3.4],[44,72,3.2],[56,72,3.2]]})},
+ {n:"オオスズメバチ",r:1,th:3450,f:"日本で いちばん 大きな ハチ。見つけても 近づかないでね。",d:()=>hornet()},
+ {n:"ミヤマクワガタ",r:2,th:3620,f:"すずしい 山に すむ クワガタ。頭の 横が でっぱって いるよ。",d:()=>beetle({ey:64,erx:16,ery:21,c1:"#8a5a2a",c2:"#7a4a22",c3:"#7a4a22",hrx:11,mand:"M44 32 C34 28 32 18 36 8 M37 22 l-4 0 M36 14 l-4 -1",mw:3.8})},
+ {n:"アサギマダラ",r:2,th:3800,f:"海を こえて、何百キロも 旅を する チョウだよ。",d:u=>butterfly({f:"#d8eef0",h:"#d8eef0",b:OL,fx:`<path d="M4 16 Q12 12 22 16 L20 22 Q12 18 6 22Z" fill="#8a4a2a"/><path d="M14 24 L40 44 M22 18 L44 40" stroke="${OL}" stroke-width="2"/>`,hx:`<path d="M20 66 Q30 80 40 74" stroke="#8a4a2a" stroke-width="8" fill="none"/>`},u)},
+ {n:"オオムラサキ",r:2,th:3990,f:"日本の「国蝶」に えらばれて いる、むらさき色の 大きな チョウ。",d:u=>butterfly({f:"#4a2a7a",h:"#4a2a7a",b:OL,fx:`<circle cx="22" cy="30" r="3" fill="#f4f0e0"/><circle cx="30" cy="40" r="2.6" fill="#f4f0e0"/><circle cx="16" cy="22" r="2.4" fill="#f4f0e0"/>`,hx:`<circle cx="28" cy="70" r="3" fill="#f4f0e0"/><circle cx="36" cy="66" r="2.4" fill="#e2392b"/>`},u)},
+ {n:"モルフォチョウ",r:2,th:4190,f:"南アメリカに すむ、青く かがやく はねを もつ チョウ。",d:u=>butterfly({f:"#2f7ae0",h:"#2f7ae0",b:OL,fx:`<path d="M2 14 Q14 8 30 14 L28 22 Q14 16 4 24Z" fill="${OL}"/><ellipse cx="22" cy="32" rx="10" ry="6" fill="#9fd0ff" opacity=".5"/>`},u)},
+ {n:"ニジイロクワガタ",r:2,th:4400,f:"体が にじ色に 光る、オーストラリアの クワガタ。",d:()=>RBW+beetle({ey:62,erx:15,ery:20,c1:"url(#rbw)",c2:"url(#rbw)",c3:"#3fbf6a",hrx:9,mand:"M45 32 C40 26 42 18 38 12",mw:3})},
+ {n:"アトラスオオカブト",r:2,th:4620,f:"角が 3本 ある、東南アジアの カブトムシ。",d:()=>beetle({ey:66,erx:17,ery:20,c1:"#2a2c30",c2:"#2a2c30",c3:"#2a2c30",pry:10,horn:"M50 36 C50 30 50 22 50 16",hw:4,thorn:"M42 44 C36 34 34 24 38 12 M58 44 C64 34 66 24 62 12",tw:4})},
+ {n:"コーカサスオオカブト",r:2,th:4850,f:"アジアで いちばん 大きい と いわれる、3本角の カブトムシ。",d:()=>beetle({ey:68,erx:18,ery:20,c1:"#2f3440",c2:"#2f3440",c3:"#2f3440",pry:10,horn:"M50 36 C50 28 50 20 50 12",hw:4.2,thorn:"M41 46 C32 32 30 16 36 2 M59 46 C68 32 70 16 64 2",tw:4.4})},
+ {n:"ギラファノコギリクワガタ",r:2,th:5100,f:"世界で いちばん 長い クワガタ。大あごが とても 長いよ。",d:()=>beetle({ey:68,erx:13,ery:20,c1:"#2a1c14",c2:"#2a1c14",c3:"#2a1c14",hrx:9,mand:"M45 36 C36 28 36 14 42 0 M39 20 l-4 0 M38 11 l-4 0",mw:3.4})},
+
 ];
 </script>
 <script>
